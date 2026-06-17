@@ -36,7 +36,19 @@ export const VIEW_MODES = {
   helpers: 'helpers',
 };
 
+export const SORT_OPTIONS = {
+  latest: 'latest',
+  distance: 'distance',
+};
+
+export const SORT_LABELS = {
+  latest: '最新发布',
+  distance: '距离最近',
+};
+
 export const EMPTY_FILTERS = {
   type: '',
   area: '',
 };
+
+export const DEFAULT_SORT = SORT_OPTIONS.latest;

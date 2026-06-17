@@ -1,4 +1,4 @@
-import { TASK_STATUS } from '../domain/constants';
+import { SORT_OPTIONS, TASK_STATUS } from '../domain/constants';
 
 export function createRequest(form) {
   const now = new Date().toISOString();
@@ -136,4 +136,82 @@ function ensureProfile(profiles, rawName) {
 
 function countGoodReviews(reviews, targetName) {
   return reviews.filter((review) => review.targetName === targetName && review.rating >= 4).length;
+}
+
+const AREA_COORDINATES = {
+  '阳光花园': { x: 100, y: 100 },
+  '阳光': { x: 100, y: 100 },
+  '翠苑小区': { x: 200, y: 150 },
+  '翠苑': { x: 200, y: 150 },
+  '和平家园': { x: 150, y: 250 },
+  '和平': { x: 150, y: 250 },
+  '金色家园': { x: 300, y: 200 },
+  '金色': { x: 300, y: 200 },
+  '幸福里': { x: 250, y: 300 },
+  '幸福': { x: 250, y: 300 },
+  '康乐小区': { x: 80, y: 200 },
+  '康乐': { x: 80, y: 200 },
+  '荣盛花园': { x: 180, y: 80 },
+  '荣盛': { x: 180, y: 80 },
+  '万达广场': { x: 350, y: 350 },
+  '万达': { x: 350, y: 350 },
+  '中心公园': { x: 200, y: 200 },
+  '中心': { x: 200, y: 200 },
+};
+
+const DEFAULT_COORDINATE = { x: 200, y: 200 };
+
+function extractAreaName(areaText) {
+  if (!areaText) return '';
+  const patterns = [
+    /^([^\d\s栋号楼房单元室]+)/,
+    /^(.+?)(\d|$)/,
+  ];
+  for (const pattern of patterns) {
+    const match = areaText.trim().match(pattern);
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+  return areaText.trim();
+}
+
+export function getCoordinateForArea(areaText) {
+  const areaName = extractAreaName(areaText);
+  if (!areaName) return DEFAULT_COORDINATE;
+
+  for (const [key, coord] of Object.entries(AREA_COORDINATES)) {
+    if (areaName.includes(key) || key.includes(areaName)) {
+      return coord;
+    }
+  }
+  return DEFAULT_COORDINATE;
+}
+
+export function calculateDistance(areaA, areaB) {
+  const coordA = getCoordinateForArea(areaA);
+  const coordB = getCoordinateForArea(areaB);
+  const dx = coordA.x - coordB.x;
+  const dy = coordA.y - coordB.y;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+export function sortItems(items, sortOption, userArea) {
+  if (!items || items.length === 0) {
+    return [];
+  }
+
+  const sorted = [...items];
+
+  if (sortOption === SORT_OPTIONS.distance && userArea) {
+    sorted.sort((a, b) => {
+      const distA = calculateDistance(userArea, a.area);
+      const distB = calculateDistance(userArea, b.area);
+      return distA - distB;
+    });
+  } else {
+    sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+  return sorted;
 }

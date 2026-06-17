@@ -8,6 +8,7 @@ import InfoList from './components/InfoList.vue';
 import Leaderboard from './components/Leaderboard.vue';
 import ModeTabs from './components/ModeTabs.vue';
 import RequestForm from './components/RequestForm.vue';
+import UserLocation from './components/UserLocation.vue';
 import { VIEW_MODES } from './domain/constants';
 import { useBoard } from './composables/useBoard';
 
@@ -57,6 +58,7 @@ function selectItem(item) {
 
     <section class="workspace">
       <aside class="left-column">
+        <UserLocation :user-area="board.userArea.value" @update="board.setUserLocation" />
         <RequestForm @submit="board.addRequest" />
         <HelperForm @submit="board.addHelper" />
       </aside>
@@ -77,11 +79,18 @@ function selectItem(item) {
           />
         </div>
 
-        <FilterBar :filters="board.ui.filters" @reset="board.resetFilters" />
+        <FilterBar
+          :filters="board.ui.filters"
+          :sort="board.ui.sort"
+          :is-logged-in="board.isLoggedIn.value"
+          @reset="board.resetFilters"
+          @sort-change="board.setSort"
+        />
         <InfoList
           :items="activeItems"
           :kind="activeKind"
           :get-profile="board.getProfile"
+          :sort="board.ui.sort"
           @select="selectItem"
         />
       </section>
